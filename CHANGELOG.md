@@ -1,5 +1,29 @@
 # Changelog
 
+Riwayat perubahan plugin **AI Auto Article Gemini Pro (Multi-Agent)**.
+Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/). Basis awal: versi 2.3.0.
+
+## [2.7.3] - 2026-12-10
+
+### Diperbaiki
+- **Tugas macet di "Agent 4 meninjau kualitas akhir" sambil menerbitkan artikel berulang.** Quality Gate kini menandai tugas `completed` dan mencatat `post_id` segera setelah post terbentuk, sebelum tag dan gambar unggulan diproses. Kegagalan di langkah pelengkap itu hanya dicatat di *Error terakhir*, tidak lagi mengulang tugas.
+- Tanda tugas (`_aaa_task_id`) disimpan lewat `meta_input` saat `wp_insert_post()`, sehingga ada sebelum hook `save_post` plugin lain berjalan.
+- Tag dari AI dinormalkan (array, string "a, b", atau elemen non-teks) sebelum `wp_set_post_tags()`.
+- Fatal error saat memproses tugas kini dicatat ke kolom *Error terakhir* pada halaman Antrean untuk memudahkan diagnosis.
+
+## [2.7.2] - 2026-12-10
+
+### Diperbaiki
+- **Artikel terbit ganda dengan keyword sama padahal tugas belum selesai.** Penyebab: `process_queue()` tidak mengunci tugas, sehingga beberapa request (wp-cron eksternal, jadwal internal, tombol manual) bisa memproses tugas yang sama, dan Quality Gate membuat post baru setiap kali dijalankan.
+- `AAA_Cron::process_queue()` kini memakai kunci per tugas (`aaa_task_lock_{id}`, TTL 10 menit), membaca ulang status setelah memegang kunci, dan hanya berjalan sekali per request.
+- Quality Gate kini idempoten: memeriksa `post_id` tugas dan post meta `_aaa_task_id` sebelum membuat post, lalu langsung mencatat `post_id` dan meta begitu post terbentuk (sebelum gambar dan tag diproses).
+- Form tambah tugas: token sekali pakai mencegah pengiriman ganda saat halaman di-refresh atau tombol diklik dua kali.
+- Keyword yang sudah ada di antrean dan belum selesai tidak ditambahkan lagi (mode Single dan Cluster).
+
+### Catatan
+- Tanpa perubahan struktur database. Post ganda yang sudah ada tidak dihapus otomatis; hapus manual lalu pastikan tugas menggantung ditutup atau dicoba ulang dari halaman Antrean.
+
+
 ## [2.7.1] - 2026-11-23
 
 ### Ditambahkan
